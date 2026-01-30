@@ -17,25 +17,22 @@ export async function createSandbox(opts: CreateSandboxOptions = {}) {
     // requireVercelEnv();
     const { snapshotId, tarballUrl, dir } = opts;
 
-    let source:
-        | { type: 'snapshot'; snapshotId: string }
-        | { type: 'tarball'; url: string }
-        | undefined;
-
-    if (snapshotId) {
-        source = { type: 'snapshot', snapshotId };
-    } else if (tarballUrl) {
-        source = { type: 'tarball', url: tarballUrl };
-    } else if (dir) {
-        source = { type: 'tarball', url: await dirToTarballUrl(dir) };
-    }
-
-    return Sandbox.create({
+    const creds = {
         teamId: process.env.VERCEL_TEAM_ID!,
         projectId: process.env.VERCEL_PROJECT_ID!,
         token: process.env.VERCEL_TOKEN!,
-        ...(source && { source }),
-    });
+    };
+
+    if (snapshotId) {
+        return Sandbox.create({ ...creds, source: { type: 'snapshot' as const, snapshotId } });
+    }
+
+    const tarball = tarballUrl ?? (dir ? await dirToTarballUrl(dir) : undefined);
+    if (tarball) {
+        return Sandbox.create({ ...creds, source: { type: 'tarball' as const, url: tarball } });
+    }
+
+    return Sandbox.create(creds);
 }
 
 // Demo: create sandbox from ./code and run fib
