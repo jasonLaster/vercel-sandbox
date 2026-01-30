@@ -41,6 +41,12 @@ Create [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox) microVMs from a 
 bun run sandbox.ts
 ```
 
+**Python equivalent** (no Bun required; uses empty sandbox + writeFiles, so no external upload):
+
+```bash
+uv run sandbox.py 10
+```
+
 **Use `createSandbox` in your own code:**
 
 ```ts
@@ -68,6 +74,8 @@ await sandbox.stop();
 | `util.ts` | `tarDir()`, `dirToTarballUrl(dir)` — tarball a directory and upload (Blob or 0x0.st) to get an HTTP URL |
 | `code/` | Example code mounted into the sandbox (e.g. `code/fib.js`) |
 | `archive-code.ts` | Standalone script to archive `code/` to `code.tar.gz` (same tar logic as util) |
+| `sandbox.py` | Python client using [vercel](https://pypi.org/project/vercel/) SDK: creates sandbox, writes `code/`, runs fib |
+| `util.py` | `collect_files(dir, prefix)` — build WriteFile list for sandbox |
 
 ## How `dir` works
 
